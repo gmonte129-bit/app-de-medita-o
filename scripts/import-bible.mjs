@@ -31,7 +31,7 @@ function stripSourceMarkup(value) {
 
 function parseBook(source, file) {
   const nameMatch = /\\name-short\s*([\s\S]*?)\\\*name-short/.exec(source);
-  if (!nameMatch?.[1]) throw new Error(\`Nome do livro ausente em \${file}\`);
+  if (!nameMatch?.[1]) throw new Error('Nome do livro ausente em ' + file);
   const book = nameMatch[1].trim().replace(/\s+/g, ' ');
   const verses = [];
   const pattern = /\\v\s+[A-Za-z0-9]+\.(\d+)\.(\d+)\s*([\s\S]*?)(?=\\v\s+[A-Za-z0-9]+\.\d+\.\d+|$)/g;
@@ -41,7 +41,7 @@ function parseBook(source, file) {
     const text = stripSourceMarkup(match[3]);
     if (chapter > 0 && verse > 0 && text) verses.push({ book, chapter, verse, text });
   }
-  if (!verses.length) throw new Error(\`Nenhum versículo reconhecido em \${file}\`);
+  if (!verses.length) throw new Error('Nenhum versículo reconhecido em ' + file);
   return verses;
 }
 

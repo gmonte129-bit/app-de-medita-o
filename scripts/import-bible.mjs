@@ -159,5 +159,8 @@ else if (process.argv.includes('--check-db')) {
   console.log(state.complete
     ? 'Banco completo: todas as referências e textos correspondem à fonte oficial.'
     : `Banco incompleto: ${state.missingBooks.length} livros ausentes, ${state.missingVerses} versículos ausentes e ${state.mismatches} textos divergentes. Nenhuma linha foi alterada.`);
+  if (!state.complete && process.argv.includes('--require-complete')) {
+    throw new Error('A publicação foi bloqueada porque a Bíblia Livre ainda não está completa no banco.');
+  }
 }
 else console.log('Modo de validação da fonte: nada foi gravado. Use --check-db para consultar o banco ou --apply para importar apenas se necessário.');

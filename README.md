@@ -83,7 +83,7 @@ select vault.create_secret('https://<PROJECT_REF>.supabase.co/functions/v1/send-
 select vault.create_secret('<PUSH_CRON_SECRET>', 'refugio_push_cron_secret');
 ```
 
-Depois execute [supabase/sql/schedule-prayer-pushes.sql](./supabase/sql/schedule-prayer-pushes.sql). O job chama a Edge Function a cada minuto. A função valida o segredo, respeita o fuso de cada dispositivo, tenta novamente falhas transitórias e remove inscrições expiradas.
+Depois execute [supabase/sql/schedule-prayer-pushes.sql](./supabase/sql/schedule-prayer-pushes.sql). O job chama a Edge Function a cada minuto. A função valida o segredo, respeita o fuso de cada dispositivo, tenta novamente falhas transitórias e remove inscrições expiradas. Antes da publicação, `bun run check:push` confirma que as tabelas e a Edge Function existem.
 
 ### 4. Testar em produção
 

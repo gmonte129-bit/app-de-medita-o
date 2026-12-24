@@ -65,6 +65,14 @@ async function fetchSource() {
   return { verses: result, books: [...books].sort(), count: result.length };
 }
 
+function supabaseAuthHeaders(key) {
+  const headers = { apikey: key };
+  if (!key.startsWith('sb_secret_') && !key.startsWith('sb_publishable_')) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 async function importToSupabase(verses) {
   const url = process.env.SUPABASE_URL?.replace(/\/+$/, '');
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -74,8 +82,7 @@ async function importToSupabase(verses) {
     const response = await fetch(`${url}/rest/v1/bible_verses?on_conflict=book,chapter,verse`, {
       method: 'POST',
       headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
+        ...supabaseAuthHeaders(key),
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal',
       },
@@ -96,7 +103,7 @@ async function verifyDatabase(url, key, expectedBooks) {
   let total = 0;
   for (let offset = 0; offset < 50_000; offset += 1000) {
     const response = await fetch(`${url}/rest/v1/bible_verses?select=book&order=book.asc`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${offset}-${offset + 999}`, 'Range-Unit': 'items' },
+      headers: { ...supabaseAuthHeaders(key), Range: `${offset}-${offset + 999}`, 'Range-Unit': 'items' },
     });
     if (!response.ok) throw new Error(`Falha ao verificar banco: HTTP ${response.status}`);
     const rows = await response.json();

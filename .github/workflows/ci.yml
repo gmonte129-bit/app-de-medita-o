@@ -23,6 +23,10 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Validate official Bible source
         run: bun run import:bible
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+      - name: Type-check push Edge Function
+        run: deno check --node-modules-dir=auto supabase/functions/send-prayer-pushes/index.ts
       - name: Production build (generates TanStack route tree)
         run: bun run build
       - name: Type check

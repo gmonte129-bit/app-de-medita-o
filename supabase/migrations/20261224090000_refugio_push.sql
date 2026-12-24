@@ -47,3 +47,20 @@ grant all on public.push_deliveries to service_role;
 
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
+
+-- A service-role-only readiness probe lets the release workflow verify that the
+-- minute scheduler was installed without exposing cron metadata to app users.
+create or replace function public.refugio_push_cron_is_scheduled()
+returns boolean
+language sql
+security definer
+set search_path = pg_catalog, cron
+as $$
+  select exists (
+    select 1 from cron.job
+    where jobname = 'refugio-prayer-pushes' and active
+  );
+$$;
+
+revoke all on function public.refugio_push_cron_is_scheduled() from public, anon, authenticated;
+grant execute on function public.refugio_push_cron_is_scheduled() to service_role;

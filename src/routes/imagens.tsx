@@ -73,7 +73,9 @@ function ImagesWorkspace() {
   </div>;
 }
 
-type VerseImageItem = { id: string; background: string; format: string; bible_verses: { book: string; chapter: number; verse: number; text: string } | { book: string; chapter: number; verse: number; text: string }[] | null };\n\nfunction VerseImage({item}:{item:VerseImageItem}) {
+type VerseImageItem = { id: string; background: string; format: string; bible_verses: { book: string; chapter: number; verse: number; text: string } | { book: string; chapter: number; verse: number; text: string }[] | null };
+
+function VerseImage({item}:{item:VerseImageItem}) {
   const verse=Array.isArray(item.bible_verses)?item.bible_verses[0]:item.bible_verses;
   async function exportImage(share:boolean) {
     if(!verse) return;

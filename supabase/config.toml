@@ -1,1 +1,4 @@
 project_id = "mxiipzsmwaftvngyncbr"
+
+[functions.send-prayer-pushes]
+verify_jwt = false

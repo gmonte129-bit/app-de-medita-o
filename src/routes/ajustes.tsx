@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Bell, BellRing, BellOff, Moon, Sun, UserRound, Trash2, Plus, LoaderCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { settingsData, saveSettings, saveReminder, deleteReminder, deleteAccount, pushPublicKey, savePushSubscription, removePushSubscription } from '@/lib/data.functions';
+import { settingsData, saveSettings, saveReminder, deleteReminder, updateReminder, deleteAccount, pushPublicKey, savePushSubscription, removePushSubscription } from '@/lib/data.functions';
 import { useRefugio, PrivateEmpty } from '@/components/refugio-shell';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -29,6 +29,7 @@ function SettingsWorkspace() {
   const save = useServerFn(saveSettings);
   const addReminder = useServerFn(saveReminder);
   const removeReminder = useServerFn(deleteReminder);
+  const changeReminder = useServerFn(updateReminder);
   const removeAccount = useServerFn(deleteAccount);
   const getPushKey = useServerFn(pushPublicKey);
   const savePush = useServerFn(savePushSubscription);
@@ -54,6 +55,7 @@ function SettingsWorkspace() {
   },[]);
   const profileMutation=useMutation({mutationFn:save,onSuccess:()=>{qc.invalidateQueries({queryKey:['settings']});toast.success('Perfil atualizado.');},onError:()=>toast.error('Não foi possível salvar seu perfil.')});
   const reminderMutation=useMutation({mutationFn:addReminder,onSuccess:()=>{qc.invalidateQueries({queryKey:['settings']});toast.success('Lembrete salvo.');},onError:()=>toast.error('Não foi possível salvar o lembrete.')});
+  const updateReminderMutation=useMutation({mutationFn:changeReminder,onSuccess:()=>qc.invalidateQueries({queryKey:['settings']}),onError:()=>toast.error('Não foi possível atualizar o lembrete.')});
   const deleteReminderMutation=useMutation({mutationFn:removeReminder,onSuccess:()=>qc.invalidateQueries({queryKey:['settings']}),onError:()=>toast.error('Não foi possível remover o lembrete.')});
   const accountMutation=useMutation({mutationFn:removeAccount,onSuccess:async()=>{await supabase.auth.signOut();toast.success('Conta excluída.');},onError:()=>toast.error('Não foi possível excluir a conta. Tente novamente.')});
   async function enablePush(){
@@ -112,7 +114,7 @@ function SettingsWorkspace() {
         {pushState==='enabled'?<button className="secondary-button mt-3" disabled={pushBusy} onClick={disablePush}><BellOff size={16}/> Desativar neste dispositivo</button>:pushState==='unsupported'?<p className="quiet-note mt-3">Este navegador ou dispositivo não oferece notificações push.</p>:pushState==='denied'?<p className="quiet-note mt-3">As notificações foram bloqueadas pelo navegador. Altere a permissão nas configurações do site e tente novamente.</p>:<button className="secondary-button mt-3" disabled={pushBusy||pushState==='checking'} onClick={enablePush}>{pushBusy||pushState==='checking'?<LoaderCircle className="loader" size={16}/>:<BellRing size={16}/>} Ativar notificações neste dispositivo</button>}
         {pushState==='error'&&<p className="quiet-note mt-2">Não foi possível registrar o service worker. Verifique se o app está publicado em HTTPS.</p>}
       </div>
-      <div className="content-stack mt-5">{(data?.reminders??[]).map((r:any)=><div className="flex items-center justify-between gap-3 border-b border-border py-3" key={r.id}><div><strong>{r.time}</strong><p className="subtext">{r.message} · {r.days.map((d:number)=>['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d]).join(', ')}</p></div><button className="icon-button" aria-label="Remover lembrete" onClick={()=>deleteReminderMutation.mutate({data:r.id})}><Trash2 size={16}/></button></div>)}</div>
+      <div className="content-stack mt-5">{(data?.reminders??[]).map((r:any)=><div className="flex items-center justify-between gap-3 border-b border-border py-3" key={r.id}><div><strong className={r.enabled?'':'opacity-50'}>{r.time}</strong><p className="subtext">{r.message} · {r.days.map((d:number)=>['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d]).join(', ')}</p></div><div className="flex items-center gap-2"><button className="text-link" onClick={()=>updateReminderMutation.mutate({data:{id:r.id,enabled:!r.enabled}})}>{r.enabled?'Pausar':'Ativar'}</button><button className="icon-button" aria-label="Remover lembrete" onClick={()=>deleteReminderMutation.mutate({data:r.id})}><Trash2 size={16}/></button></div></div>)}</div>
       <p className="quiet-note mt-3">Os lembretes ficam salvos na sua conta. A entrega por notificação push depende da ativação do serviço de notificações no servidor.</p>
     </section>
     <section className="panel">

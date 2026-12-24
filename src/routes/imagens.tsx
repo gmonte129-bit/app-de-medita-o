@@ -11,7 +11,7 @@ import { useRefugio, PrivateEmpty } from '@/components/refugio-shell';
 const books = ['Gênesis','Êxodo','Levítico','Números','Deuteronômio','Josué','Juízes','Rute','1 Samuel','2 Samuel','1 Reis','2 Reis','1 Crônicas','2 Crônicas','Esdras','Neemias','Ester','Jó','Salmos','Provérbios','Eclesiastes','Cantares','Isaías','Jeremias','Lamentações','Ezequiel','Daniel','Oseias','Joel','Amós','Obadias','Jonas','Miqueias','Naum','Habacuque','Sofonias','Ageu','Zacarias','Malaquias','Mateus','Marcos','Lucas','João','Atos','Romanos','1 Coríntios','2 Coríntios','Gálatas','Efésios','Filipenses','Colossenses','1 Tessalonicenses','2 Tessalonicenses','1 Timóteo','2 Timóteo','Tito','Filemom','Hebreus','Tiago','1 Pedro','2 Pedro','1 João','2 João','3 João','Judas','Apocalipse'];
 
 export const Route = createFileRoute('/imagens')({
-  validateSearch: (search: Record<string, unknown>) => ({ verse: typeof search.verse === 'number' ? search.verse : undefined }),
+  validateSearch: (search: Record<string, unknown>) => ({ verse: typeof search['verse'] === 'number' ? search['verse'] : undefined }),
   head: () => ({ meta: [{ title: 'Imagens com versículos | Refúgio' }, { name: 'description', content: 'Crie, baixe e compartilhe imagens com a Palavra de Deus.' }] }),
   component: ImagesPage,
 });
@@ -48,7 +48,8 @@ function ImagesWorkspace() {
   async function findVerses() {
     if (!Number.isInteger(chapter) || chapter < 1 || chapter > 150) { toast.error('Informe um capítulo válido.'); return; }
     const result = await loadChapter();
-    if (result.data?.length) setVerseId(result.data[0].id);
+    const firstVerse = result.data?.[0];
+    if (firstVerse) setVerseId(firstVerse.id);
     else toast.error('Não encontramos esse capítulo no banco de dados.');
   }
   return <div className="content-stack">

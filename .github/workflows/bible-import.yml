@@ -1,0 +1,30 @@
+name: Import and verify Bíblia Livre
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write the official 66-book dataset to Supabase'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    if: ${{ inputs.apply }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate and import official BLIVRE source
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/import-bible.mjs --apply

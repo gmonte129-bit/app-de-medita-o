@@ -95,27 +95,42 @@ async function importToSupabase(verses) {
     }
     console.log(`Importados/verificados ${Math.min(offset + batch.length, verses.length)} de ${verses.length} versículos`);
   }
-  await verifyDatabase(url, key, new Set(verses.map((verse) => verse.book)));
+  await verifyDatabase(url, key, verses);
 }
 
-async function verifyDatabase(url, key, expectedBooks) {
+async function verifyDatabase(url, key, sourceVerses) {
+  const expected = new Map(sourceVerses.map((verse) => [
+    `${verse.book}|${verse.chapter}|${verse.verse}`,
+    verse.text,
+  ]));
   const books = new Set();
+  const found = new Set();
+  const mismatches = [];
   let total = 0;
-  for (let offset = 0; offset < 50_000; offset += 1000) {
-    const response = await fetch(`${url}/rest/v1/bible_verses?select=book&order=book.asc`, {
+  for (let offset = 0; offset < 100_000; offset += 1000) {
+    const response = await fetch(`${url}/rest/v1/bible_verses?select=book,chapter,verse,text&order=book.asc,chapter.asc,verse.asc`, {
       headers: { ...supabaseAuthHeaders(key), Range: `${offset}-${offset + 999}`, 'Range-Unit': 'items' },
     });
     if (!response.ok) throw new Error(`Falha ao verificar banco: HTTP ${response.status}`);
     const rows = await response.json();
     total += rows.length;
-    for (const row of rows) books.add(row.book);
+    for (const row of rows) {
+      books.add(row.book);
+      const reference = `${row.book}|${row.chapter}|${row.verse}`;
+      if (expected.has(reference)) {
+        found.add(reference);
+        if (row.text !== expected.get(reference)) mismatches.push(reference);
+      }
+    }
     if (rows.length < 1000) break;
   }
+  const expectedBooks = new Set(sourceVerses.map((verse) => verse.book));
   const missingBooks = [...expectedBooks].filter((book) => !books.has(book));
-  if (missingBooks.length || total < 30_000) {
-    throw new Error(`Verificação do banco falhou: faltam ${missingBooks.length} livros da fonte e há ${total} versículos.`);
+  const missingVerses = expected.size - found.size;
+  if (missingBooks.length || missingVerses || mismatches.length) {
+    throw new Error(`Verificação do banco falhou: ${missingBooks.length} livros ausentes, ${missingVerses} versículos ausentes e ${mismatches.length} textos divergentes.`);
   }
-  console.log(`Banco verificado: os 66 livros da fonte estão presentes (${books.size} nomes distintos no total), com ${total} versículos.`);
+  console.log(`Banco verificado: ${expectedBooks.size} livros e todos os ${expected.size} versículos da fonte oficial correspondem ao texto importado (${total} linhas no total).`);
 }
 
 const { verses, books, count } = await fetchSource();

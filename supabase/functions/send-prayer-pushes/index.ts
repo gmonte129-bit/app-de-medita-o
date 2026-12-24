@@ -20,8 +20,16 @@ function localClock(timeZone: string, now: Date) {
 }
 
 serve(async (request) => {
-  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   const cronSecret = Deno.env.get('PUSH_CRON_SECRET');
+  if (request.method === 'GET') {
+    if (!cronSecret || request.headers.get('x-cron-secret') !== cronSecret) {
+      return new Response('Unauthorized', { status: 401 });
+    }
+    const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY'];
+    const missing = required.filter((name) => !Deno.env.get(name));
+    return Response.json({ ready: missing.length === 0 }, { status: missing.length === 0 ? 200 : 503 });
+  }
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   if (!cronSecret || request.headers.get('x-cron-secret') !== cronSecret) {
     return new Response('Unauthorized', { status: 401 });
   }

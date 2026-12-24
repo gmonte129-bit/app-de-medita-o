@@ -39,7 +39,9 @@ function localMidnightAsUtc(date: string, timeZone: string): string {
 }
 
 function nextCalendarDate(date: string): string {
-  const [year, month, day] = date.split('-').map(Number);
+  const year = Number(date.slice(0, 4));
+  const month = Number(date.slice(5, 7));
+  const day = Number(date.slice(8, 10));
   return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
 }
 

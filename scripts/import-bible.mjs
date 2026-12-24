@@ -77,6 +77,14 @@ async function importToSupabase(verses) {
   const url = process.env.SUPABASE_URL?.replace(/\/+$/, '');
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error('Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no ambiente de execução.');
+
+  const before = await inspectDatabase(url, key, verses);
+  if (before.complete) {
+    console.log('O banco já contém a Bíblia Livre completa e idêntica à fonte oficial. Nenhuma linha foi alterada.');
+    return;
+  }
+  console.log(`Banco incompleto: ${before.missingBooks.length} livros ausentes, ${before.missingVerses} versículos ausentes e ${before.mismatches} textos divergentes. Iniciando importação idempotente.`);
+
   for (let offset = 0; offset < verses.length; offset += 500) {
     const batch = verses.slice(offset, offset + 500);
     const response = await fetch(`${url}/rest/v1/bible_verses?on_conflict=book,chapter,verse`, {
@@ -95,17 +103,22 @@ async function importToSupabase(verses) {
     }
     console.log(`Importados/verificados ${Math.min(offset + batch.length, verses.length)} de ${verses.length} versículos`);
   }
-  await verifyDatabase(url, key, verses);
+
+  const after = await inspectDatabase(url, key, verses);
+  if (!after.complete) {
+    throw new Error(`Importação incompleta: ${after.missingBooks.length} livros ausentes, ${after.missingVerses} versículos ausentes e ${after.mismatches} textos divergentes.`);
+  }
+  console.log(`Banco verificado: os ${verses.length} versículos dos 66 livros estão presentes e correspondem exatamente à fonte oficial (${after.total} linhas no total).`);
 }
 
-async function verifyDatabase(url, key, sourceVerses) {
+async function inspectDatabase(url, key, sourceVerses) {
   const expected = new Map(sourceVerses.map((verse) => [
     `${verse.book}|${verse.chapter}|${verse.verse}`,
     verse.text,
   ]));
   const books = new Set();
   const found = new Set();
-  const mismatches = [];
+  let mismatches = 0;
   let total = 0;
   for (let offset = 0; offset < 100_000; offset += 1000) {
     const response = await fetch(`${url}/rest/v1/bible_verses?select=book,chapter,verse,text&order=book.asc,chapter.asc,verse.asc`, {
@@ -119,7 +132,7 @@ async function verifyDatabase(url, key, sourceVerses) {
       const reference = `${row.book}|${row.chapter}|${row.verse}`;
       if (expected.has(reference)) {
         found.add(reference);
-        if (row.text !== expected.get(reference)) mismatches.push(reference);
+        if (row.text !== expected.get(reference)) mismatches += 1;
       }
     }
     if (rows.length < 1000) break;
@@ -127,13 +140,24 @@ async function verifyDatabase(url, key, sourceVerses) {
   const expectedBooks = new Set(sourceVerses.map((verse) => verse.book));
   const missingBooks = [...expectedBooks].filter((book) => !books.has(book));
   const missingVerses = expected.size - found.size;
-  if (missingBooks.length || missingVerses || mismatches.length) {
-    throw new Error(`Verificação do banco falhou: ${missingBooks.length} livros ausentes, ${missingVerses} versículos ausentes e ${mismatches.length} textos divergentes.`);
-  }
-  console.log(`Banco verificado: ${expectedBooks.size} livros e todos os ${expected.size} versículos da fonte oficial correspondem ao texto importado (${total} linhas no total).`);
+  return {
+    complete: missingBooks.length === 0 && missingVerses === 0 && mismatches === 0,
+    missingBooks,
+    missingVerses,
+    mismatches,
+    total,
+  };
 }
-
 const { verses, books, count } = await fetchSource();
 console.log(`Fonte oficial BLIVRE validada: ${books.length} livros, ${count} versículos. Commit ${SOURCE_COMMIT}.`);
 if (process.argv.includes('--apply')) await importToSupabase(verses);
-else console.log('Modo de validação: nada foi gravado. Use --apply para importar no Supabase.');
+else if (process.argv.includes('--check-db')) {
+  const url = process.env.SUPABASE_URL?.replace(/\/+$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error('Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY para consultar o banco.');
+  const state = await inspectDatabase(url, key, verses);
+  console.log(state.complete
+    ? 'Banco completo: todas as referências e textos correspondem à fonte oficial.'
+    : `Banco incompleto: ${state.missingBooks.length} livros ausentes, ${state.missingVerses} versículos ausentes e ${state.mismatches} textos divergentes. Nenhuma linha foi alterada.`);
+}
+else console.log('Modo de validação da fonte: nada foi gravado. Use --check-db para consultar o banco ou --apply para importar apenas se necessário.');

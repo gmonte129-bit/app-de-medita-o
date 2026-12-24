@@ -1,7 +1,6 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { Download, Share2, ImagePlus, LoaderCircle, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { chapterData, imagesData, verseData } from '@/lib/data.functions';

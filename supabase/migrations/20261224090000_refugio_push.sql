@@ -21,8 +21,8 @@ grant all on public.push_subscriptions to service_role;
 create policy "Users manage their own push subscriptions"
   on public.push_subscriptions
   for all to authenticated
-  using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid()));
+  using (user_id = (select auth.uid()) and exists (select 1 from public.consents where user_id = (select auth.uid())))
+  with check (user_id = (select auth.uid()) and exists (select 1 from public.consents where user_id = (select auth.uid())));
 
 -- One delivery record per reminder, device and local calendar day makes retries
 -- idempotent even when the minute scheduler is invoked more than once.

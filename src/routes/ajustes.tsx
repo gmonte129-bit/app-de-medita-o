@@ -70,7 +70,7 @@ function SettingsWorkspace() {
       const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(publicKey) as BufferSource});
       const keys=subscription.toJSON().keys;
       if(!keys?.['p256dh']||!keys['auth'])throw new Error('O navegador não retornou as chaves da inscrição.');
-      await savePush({data:{endpoint:subscription.endpoint,keys:{p256dh:keys['p256dh'],auth:keys.auth},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}});
+      await savePush({data:{endpoint:subscription.endpoint,keys:{p256dh:keys['p256dh'],auth:keys['auth']},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}});
       setPushState('enabled');
       toast.success('Notificações ativadas neste dispositivo.');
     }catch(error){toast.error(error instanceof Error?error.message:'Não foi possível ativar notificações.');}

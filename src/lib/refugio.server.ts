@@ -15,7 +15,7 @@ export async function runMeditation(input:{mood:typeof moods[number];feeling:str
  if(!verses.length)throw new Error('Os textos bíblicos não estão disponíveis.');
  const books=new Set(verses.map(v=>v.book));
  const missingBooks=bibleBooks.filter(book=>!books.has(book));
- if(missingBooks.length)throw new Error('A Bíblia Livre ainda não está completa no banco. A meditação será liberada quando os 66 livros forem importados.');
+ if(missingBooks.length||verses.length<30000)throw new Error('A Bíblia Livre ainda não está completa no banco. A meditação será liberada quando os 66 livros forem importados.');
  const available=verses.filter(v=>bibleBooks.includes(v.book as typeof bibleBooks[number])&&!excluded.has(v.id));if(!available.length)throw new Error('Nenhuma passagem nova disponível.');
  const themes:Record<string,string[]>={
  'Grato':['Salmos','1 Crônicas','2 Crônicas','Efésios','Colossenses','1 Tessalonicenses'],

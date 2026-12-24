@@ -66,7 +66,7 @@ async function fetchSource() {
 }
 
 async function importToSupabase(verses) {
-  const url = process.env.SUPABASE_URL?.replace(/\\/+$/, '');
+  const url = process.env.SUPABASE_URL?.replace(/\/+$/, '');
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error('Defina SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no ambiente de execução.');
   for (let offset = 0; offset < verses.length; offset += 500) {

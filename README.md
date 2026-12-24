@@ -32,7 +32,7 @@ Para validar o importador sem gravar dados:
 bun run import:bible
 ```
 
-Para importar/atualizar os 66 livros no banco, configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` no ambiente seguro e execute:
+Para consultar a completude do banco sem alterar dados, configure as mesmas credenciais e execute `bun run import:bible --check-db`. Para importar/atualizar somente se houver livros, versículos ou textos divergentes, configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` no ambiente seguro e execute:
 
 ```sh
 bun run import:bible --apply

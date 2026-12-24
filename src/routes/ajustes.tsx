@@ -58,7 +58,7 @@ function SettingsWorkspace() {
       if(active)setPushState(subscription?'enabled':'disabled');
     }).catch(()=>{if(active)setPushState('error');});
     return()=>{active=false;};
-  },[]);
+  },[savePush]);
   const profileMutation=useMutation({mutationFn:save,onSuccess:()=>{qc.invalidateQueries({queryKey:['settings']});toast.success('Perfil atualizado.');},onError:()=>toast.error('Não foi possível salvar seu perfil.')});
   const reminderMutation=useMutation({mutationFn:addReminder,onSuccess:()=>{qc.invalidateQueries({queryKey:['settings']});toast.success('Lembrete salvo.');},onError:()=>toast.error('Não foi possível salvar o lembrete.')});
   const updateReminderMutation=useMutation({mutationFn:changeReminder,onSuccess:()=>qc.invalidateQueries({queryKey:['settings']}),onError:()=>toast.error('Não foi possível atualizar o lembrete.')});

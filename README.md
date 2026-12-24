@@ -98,7 +98,7 @@ Depois execute [supabase/sql/schedule-prayer-pushes.sql](./supabase/sql/schedule
 
 O build deste repositório usa o preset Cloudflare do Nitro. Para publicar a branch `main`:
 
-1. Configure os GitHub Actions Secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+1. Configure os GitHub Actions Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` e `PUSH_CRON_SECRET` (o mesmo segredo do Supabase Edge/Vault). Para os workflows de migração, configure também `SUPABASE_ACCESS_TOKEN` e `SUPABASE_DB_PASSWORD`.
 2. No ambiente do Worker, configure os valores de runtime `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `LOVABLE_API_KEY` e `VAPID_PUBLIC_KEY`. Configure também `SUPABASE_SERVICE_ROLE_KEY` somente se alguma função administrativa do servidor for habilitada.
 3. Em GitHub Actions, execute **Publish Refúgio to Cloudflare Workers** e marque a confirmação de publicação.
 4. Associe o domínio definitivo ao Worker no Cloudflare e valide login, consentimento, meditação, imagens, diário e notificações.

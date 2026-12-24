@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Refúgio architecture
+- Use TanStack Start routes and shared RefugioShell for the web PWA; keep manifest-only installation separate from messaging workers to avoid stale previews.
+- Store all personal data in Lovable Cloud with owner RLS and consent checks; profile deletion cascades to all app records.
+- Keep AI calls in server helpers through @lovable.dev/ai-gateway; scripture text is retrieved from imported Bible rows and never model output.

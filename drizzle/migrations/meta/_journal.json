@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798072134900,
+      "tag": "0000_refugio_private_data",
+      "breakpoints": true
+    }
+  ]
+}

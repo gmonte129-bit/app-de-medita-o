@@ -1,23 +1,19 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+import { createFileRoute,Link,useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { useMutation,useSuspenseQuery,queryOptions } from '@tanstack/react-query';
+import { Sun,Heart,Smile,CloudSun,CloudRain,BatteryLow,Shield,Flame,Users,Compass,Leaf,ArrowRight,BookOpen,Sparkles,LockKeyhole,CalendarDays,LoaderCircle } from 'lucide-react';
+import { dailyVerse,createMeditation } from '@/lib/refugio.functions';
+import { moods,needsSupport } from '@/lib/refugio';
+import { useRefugio,SupportMessage } from '@/components/refugio-shell';
+import lake from '@/assets/refugio-lake.asset.json';
+import { toast } from 'sonner';
+const verseOptions=queryOptions({queryKey:['daily-verse'],queryFn:()=>dailyVerse()});
+export const Route=createFileRoute('/')({head:()=>({meta:[{title:'Hoje | Refúgio'},{name:'description',content:'Acolha seu coração e encontre um momento com Deus.'},{property:'og:title',content:'Refúgio — Um encontro com Deus'},{property:'og:description',content:'Um espaço de meditação bíblica e oração.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),loader:({context})=>context.queryClient.ensureQueryData(verseOptions),component:Today,errorComponent:()=> <main className="page"><h1>Não foi possível carregar o versículo.</h1><p>Atualize a página para tentar novamente.</p></main>});
+const icons=[Heart,Smile,CloudSun,CloudRain,CloudRain,BatteryLow,Shield,Flame,Users,Compass];
+function Today(){const {data:verse}=useSuspenseQuery(verseOptions);const {user,ready,openLogin}=useRefugio();const [mood,setMood]=useState<typeof moods[number]|null>(null),[feeling,setFeeling]=useState(''),[support,setSupport]=useState(false);const navigate=useNavigate();const generate=useServerFn(createMeditation);const mutation=useMutation({mutationFn:generate,onSuccess:r=>{if(r.support)setSupport(true);else navigate({to:'/meditacao/$id',params:{id:r.id}})},onError:()=>toast.error('Não foi possível concluir a meditação. Seu relato foi preservado.')});
+ function submit(){if(needsSupport(feeling)){setSupport(true);return;}if(!user){openLogin();return;}if(!mood){toast('Escolha como está seu coração.');return;}mutation.mutate({data:{mood,feeling}})}
+ return <main className="page fade-in" data-testid={ready?'app-ready':'app-loading'}><div className="greeting"><div><div className="eyebrow flex items-center gap-2"><Sun size={13} className="text-gold"/> Um novo dia, uma nova graça</div><h1 className="serif">Que bom ter você aqui<span className="text-gold">.</span></h1><p>Desacelere. Respire. Deus está perto.</p></div><div className="date-pill"><CalendarDays size={14}/>Seu momento de hoje</div></div><section className="hero"><img src={lake.url} alt="Um lago tranquilo entre montanhas, iluminado pela luz do amanhecer" fetchPriority="high"/><div className="hero-content"><div className="hero-label"><BookOpen size={14}/> PALAVRA PARA O SEU DIA</div><blockquote>“{verse.text}”</blockquote><div className="hero-ref">{verse.book} {verse.chapter}:{verse.verse}</div><Link className="hero-link" to="/capitulo" search={{book:verse.book,chapter:verse.chapter}}>Ler capítulo completo <ArrowRight size={12}/></Link></div></section>
+ <div className="today-grid"><section className="panel"><div className="flex items-center gap-2 mb-3 text-gold"><Heart size={17} strokeWidth={1.5}/><span className="eyebrow">UM ESPAÇO PARA VOCÊ</span></div><h2>Como está seu coração hoje?</h2><p className="subtext">Não existe resposta certa. Venha como você está.</p><div className="mood-grid">{moods.map((m,i)=>{const Icon=icons[i]??Heart;return <button key={m} className="mood" aria-pressed={mood===m} onClick={()=>setMood(m)}><Icon/><span>{m}</span></button>})}</div><label className="field-label" htmlFor="feeling">Quer contar um pouco mais? <span className="optional">(opcional)</span></label><textarea id="feeling" className="text-field" rows={3} placeholder="Escreva o que está em seu coração…" maxLength={1000} value={feeling} onChange={e=>{setFeeling(e.target.value);setSupport(false)}}/>{support&&<SupportMessage/>}<button className="primary-button" onClick={submit} disabled={mutation.isPending}>{mutation.isPending?<LoaderCircle size={17} className="loader"/>:<Sparkles size={16}/>} {mutation.isPending?'Preparando seu momento com Deus…':'Receber minha meditação'}{!mutation.isPending&&<ArrowRight size={15}/>}</button><div className="quiet-note"><LockKeyhole size={11}/>Seu coração é acolhido. Seus dados são privados.</div></section>
+ <aside className="side-stack"><section className="panel invitation"><div className="round-icon"><Leaf size={21} strokeWidth={1.4}/></div><h2>Um pequeno convite</h2><p>Antes de seguir, reserve um instante.<br/>Solte os ombros, respire com calma e lembre-se: você não precisa carregar tudo sozinho.</p><Link className="text-link" to="/capitulo" search={{book:'Salmos',chapter:46}}>Encontre descanso na Palavra <ArrowRight size={13}/></Link></section><section className="panel journal-card"><div className="flex items-center justify-between"><h2>Sua caminhada, um dia de cada vez</h2><BookOpen size={17} className="text-primary" strokeWidth={1.4}/></div><div className="week">{['D','S','T','Q','Q','S','S'].map((d,i)=><div className="week-day" key={i}><span>{d}</span><span className={`week-dot ${i===new Date().getDay()?'today':''}`}>{i===new Date().getDay()?<Leaf size={12}/>:null}</span></div>)}</div><p>Cada encontro com Deus é um novo começo.<br/>Seu diário guarda essa história.</p><Link to="/diario" className="text-link">Abrir meu diário <ArrowRight size={13}/></Link></section></aside></div><div className="footer-note"><Leaf size={12}/><span>Um refúgio para a alma. Não substitui acompanhamento psicológico ou pastoral.</span></div></main>
 }

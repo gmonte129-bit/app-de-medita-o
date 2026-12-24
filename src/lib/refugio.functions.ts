@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { meditationInput, needsSupport } from './refugio';
 export const dailyVerse = createServerFn({method:'GET'}).handler(async()=>{
- const {createClient}=await import('@supabase/supabase-js');
- const db=createClient(process.env['SUPABASE_URL']!,process.env['SUPABASE_PUBLISHABLE_KEY']!);
+ const {createSupabasePublicServerClient}=await import('@/integrations/supabase/public.server');
+ const db=createSupabasePublicServerClient();
  const {data,error}=await db.from('bible_verses').select('*').eq('book','Salmos').eq('chapter',46).eq('verse',1).single();
  if(error) throw new Error('Não foi possível carregar o versículo.'); return data as {id:number;book:string;chapter:number;verse:number;text:string};
 });

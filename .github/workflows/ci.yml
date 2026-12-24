@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feat/imagens-ajustes-biblia-diario]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Validate official Bible source
+        run: bun run import:bible
+      - name: Syntax-check release scripts and service worker
+        run: node --check scripts/import-bible.mjs && node --check scripts/check-push-infra.mjs && node --check public/sw.js
+      - name: Production build (generates TanStack route tree)
+        run: bun run build
+      - name: Type check
+        run: bun run typecheck
+      - name: Tests
+        run: bun run test
+      - name: Lint
+        run: bun run lint

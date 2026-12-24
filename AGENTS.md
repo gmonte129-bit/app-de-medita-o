@@ -33,3 +33,9 @@ use the editor.
 - Use TanStack Start routes and shared RefugioShell for the web PWA; keep manifest-only installation separate from messaging workers to avoid stale previews.
 - Store all personal data in Lovable Cloud with owner RLS and consent checks; profile deletion cascades to all app records.
 - Keep AI calls in server helpers through @lovable.dev/ai-gateway; scripture text is retrieved from imported Bible rows and never model output.
+
+## Owner-selected workflow
+- GitHub is the source of truth for all implementation and database migration changes.
+- Lovable is used only as a read-only visual preview; do not use its editor or AI to modify code or schema.
+- Track Supabase schema changes in `supabase/migrations/` and apply them through the connected Supabase project or Supabase CLI after verification.
+- Keep generated files generated and never commit secrets or private keys.

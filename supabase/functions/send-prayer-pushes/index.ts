@@ -44,7 +44,21 @@ serve(async (request) => {
   }
 
   webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
-  const db = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const dbFetch: typeof fetch = (input, init) => {
+    const headers = new Headers(
+      typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined,
+    );
+    if (init?.headers) new Headers(init.headers).forEach((value, name) => headers.set(name, value));
+    if (serviceRoleKey.startsWith('sb_secret_') && headers.get('Authorization') === `Bearer ${serviceRoleKey}`) {
+      headers.delete('Authorization');
+    }
+    headers.set('apikey', serviceRoleKey);
+    return fetch(input, { ...init, headers });
+  };
+  const db = createClient(supabaseUrl, serviceRoleKey, {
+    global: { fetch: dbFetch },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const [{ data: reminders, error: remindersError }, { data: subscriptions, error: subscriptionsError }] = await Promise.all([
     db.from('prayer_reminders').select('id,user_id,time,days,message,enabled').eq('enabled', true),
     db.from('push_subscriptions').select('id,user_id,endpoint,p256dh,auth,time_zone'),

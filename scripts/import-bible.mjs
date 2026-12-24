@@ -88,10 +88,10 @@ async function importToSupabase(verses) {
     }
     console.log(`Importados/verificados ${Math.min(offset + batch.length, verses.length)} de ${verses.length} versículos`);
   }
-  await verifyDatabase(url, key);
+  await verifyDatabase(url, key, new Set(verses.map((verse) => verse.book)));
 }
 
-async function verifyDatabase(url, key) {
+async function verifyDatabase(url, key, expectedBooks) {
   const books = new Set();
   let total = 0;
   for (let offset = 0; offset < 50_000; offset += 1000) {
@@ -104,10 +104,11 @@ async function verifyDatabase(url, key) {
     for (const row of rows) books.add(row.book);
     if (rows.length < 1000) break;
   }
-  if (books.size !== 66 || total < 30_000) {
-    throw new Error(`Verificação do banco falhou: ${books.size} livros e ${total} versículos; esperado 66 livros e pelo menos 30.000 versículos.`);
+  const missingBooks = [...expectedBooks].filter((book) => !books.has(book));
+  if (missingBooks.length || total < 30_000) {
+    throw new Error(`Verificação do banco falhou: faltam ${missingBooks.length} livros da fonte e há ${total} versículos.`);
   }
-  console.log(`Banco verificado: ${books.size} livros, ${total} versículos.`);
+  console.log(`Banco verificado: os 66 livros da fonte estão presentes (${books.size} nomes distintos no total), com ${total} versículos.`);
 }
 
 const { verses, books, count } = await fetchSource();

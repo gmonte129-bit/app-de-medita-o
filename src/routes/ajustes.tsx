@@ -49,6 +49,12 @@ function SettingsWorkspace() {
     let active=true;
     navigator.serviceWorker.register('/sw.js').then(async registration=>{
       const subscription=await registration.pushManager.getSubscription();
+      if(subscription){
+        const keys=subscription.toJSON().keys;
+        if(keys?.['p256dh']&&keys['auth']){
+          await savePush({data:{endpoint:subscription.endpoint,keys:{p256dh:keys['p256dh'],auth:keys['auth']},timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}});
+        }
+      }
       if(active)setPushState(subscription?'enabled':'disabled');
     }).catch(()=>{if(active)setPushState('error');});
     return()=>{active=false;};

@@ -38,7 +38,7 @@ Para importar/atualizar os 66 livros no banco, configure `SUPABASE_URL` e `SUPAB
 bun run import:bible --apply
 ```
 
-O script faz upsert por livro/capítulo/versículo, preservando os IDs já usados pelas meditações, e só termina com sucesso se verificar 66 livros e pelo menos 30.000 versículos. Também existe o workflow manual **Import and verify Bíblia Livre** em GitHub Actions; ele requer os mesmos dois GitHub Actions Secrets.
+O script faz upsert por livro/capítulo/versículo, atualiza o texto para a edição TR oficial e preserva os IDs já usados pelas meditações. Ao final, compara todas as referências e textos importados com a fonte, além de verificar os 66 livros. Também existe o workflow manual **Import and verify Bíblia Livre** em GitHub Actions; ele requer os mesmos dois GitHub Actions Secrets.
 
 ## Notificações push
 

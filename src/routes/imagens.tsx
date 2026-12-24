@@ -5,10 +5,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Share2, ImagePlus, LoaderCircle, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { chapterData, imagesData, verseData } from '@/lib/data.functions';
+import { bibleBooks } from '@/lib/bible';
 import { createVerseImage } from '@/lib/refugio.functions';
 import { useRefugio, PrivateEmpty } from '@/components/refugio-shell';
 
-const books = ['Gênesis','Êxodo','Levítico','Números','Deuteronômio','Josué','Juízes','Rute','1 Samuel','2 Samuel','1 Reis','2 Reis','1 Crônicas','2 Crônicas','Esdras','Neemias','Ester','Jó','Salmos','Provérbios','Eclesiastes','Cantares','Isaías','Jeremias','Lamentações','Ezequiel','Daniel','Oseias','Joel','Amós','Obadias','Jonas','Miqueias','Naum','Habacuque','Sofonias','Ageu','Zacarias','Malaquias','Mateus','Marcos','Lucas','João','Atos','Romanos','1 Coríntios','2 Coríntios','Gálatas','Efésios','Filipenses','Colossenses','1 Tessalonicenses','2 Tessalonicenses','1 Timóteo','2 Timóteo','Tito','Filemom','Hebreus','Tiago','1 Pedro','2 Pedro','1 João','2 João','3 João','Judas','Apocalipse'];
+
 
 export const Route = createFileRoute('/imagens')({
   validateSearch: (search: Record<string, unknown>) => ({ verse: typeof search['verse'] === 'number' ? search['verse'] : undefined }),
@@ -56,7 +57,7 @@ function ImagesWorkspace() {
     <section className="panel">
       <h2 className="flex items-center gap-2"><BookOpen size={18}/> Escolha uma passagem</h2>
       <div className="grid gap-3 sm:grid-cols-[1fr_110px_auto]">
-        <label className="field-label">Livro<select className="text-field mt-2" value={book} onChange={e=>{setBook(e.target.value);setChapter(1);setVerseId(null);}}>{books.map(b=><option key={b}>{b}</option>)}</select></label>
+        <label className="field-label">Livro<select className="text-field mt-2" value={book} onChange={e=>{setBook(e.target.value);setChapter(1);setVerseId(null);}}>{bibleBooks.map(b=><option key={b}>{b}</option>)}</select></label>
         <label className="field-label">Capítulo<input className="text-field mt-2" type="number" min={1} max={150} value={chapter} onChange={e=>setChapter(Number(e.target.value))}/></label>
         <button className="secondary-button self-end" onClick={findVerses} disabled={isFetching}>{isFetching?<LoaderCircle className="loader" size={16}/>:null} Buscar</button>
       </div>

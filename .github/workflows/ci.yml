@@ -23,6 +23,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Validate official Bible source
         run: bun run import:bible
+      - name: Syntax-check release scripts and service worker
+        run: node --check scripts/import-bible.mjs && node --check scripts/check-push-infra.mjs && node --check public/sw.js
       - name: Production build (generates TanStack route tree)
         run: bun run build
       - name: Type check

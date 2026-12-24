@@ -69,12 +69,12 @@ function ImagesWorkspace() {
       </div>
       <button className="primary-button mt-4" disabled={!verseId||mutation.isPending} onClick={()=>mutation.mutate({data:{verse_id:verseId!,style,format}})}>{mutation.isPending?<LoaderCircle className="loader" size={17}/>:<ImagePlus size={17}/>} Criar imagem com este versículo</button>
     </section>
-    {saved.length>0&&<section className="content-stack"><h2>Suas imagens recentes</h2>{saved.map((item:any)=><VerseImage key={item.id} item={item}/>)}</section>}
+    {saved.length>0&&<section className="content-stack"><h2>Suas imagens recentes</h2>{saved.map((item)=><VerseImage key={item.id} item={item}/>)}</section>}
   </div>;
 }
 
-function VerseImage({item}:{item:any}) {
-  const verse=item.bible_verses;
+type VerseImageItem = { id: string; background: string; format: string; bible_verses: { book: string; chapter: number; verse: number; text: string } | { book: string; chapter: number; verse: number; text: string }[] | null };\n\nfunction VerseImage({item}:{item:VerseImageItem}) {
+  const verse=Array.isArray(item.bible_verses)?item.bible_verses[0]:item.bible_verses;
   async function exportImage(share:boolean) {
     if(!verse) return;
     try {

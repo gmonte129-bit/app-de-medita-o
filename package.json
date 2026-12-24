@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "import:bible": "node scripts/import-bible.mjs"
+    "import:bible": "node scripts/import-bible.mjs",
+    "check:push": "node scripts/check-push-infra.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",

@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Share2, ImagePlus, LoaderCircle, BookOpen } from 'lucide-react';
 import { toast } from 'sonner';
@@ -40,6 +40,7 @@ function ImagesWorkspace() {
   const list = useServerFn(imagesData);
   const { data: verses = [], refetch: loadChapter, isFetching } = useQuery({ queryKey: ['image-chapter', book, chapter], queryFn: () => getChapter({ data: { book, chapter } }), enabled: false });
   const { data: selectedVerse } = useQuery({ queryKey: ['image-verse', verseId], queryFn: () => getVerse({ data: verseId! }), enabled: !!verseId });
+  useEffect(()=>{if(selectedVerse){setBook(selectedVerse.book);setChapter(selectedVerse.chapter);}},[selectedVerse]);
   const { data: saved = [] } = useQuery({ queryKey: ['verse-images'], queryFn: () => list() });
   const mutation = useMutation({
     mutationFn: generate,

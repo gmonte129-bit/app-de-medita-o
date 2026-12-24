@@ -27,7 +27,17 @@ serve(async (request) => {
     }
     const required = ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY'];
     const missing = required.filter((name) => !Deno.env.get(name));
-    return Response.json({ ready: missing.length === 0 }, { status: missing.length === 0 ? 200 : 503 });
+    if (missing.length) return Response.json({ ready: false }, { status: 503 });
+    try {
+      webpush.setVapidDetails(
+        Deno.env.get('VAPID_SUBJECT') ?? 'mailto:suporte@refugio.app',
+        Deno.env.get('VAPID_PUBLIC_KEY')!,
+        Deno.env.get('VAPID_PRIVATE_KEY')!,
+      );
+    } catch {
+      return Response.json({ ready: false }, { status: 503 });
+    }
+    return Response.json({ ready: true }, { status: 200 });
   }
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   if (!cronSecret || request.headers.get('x-cron-secret') !== cronSecret) {

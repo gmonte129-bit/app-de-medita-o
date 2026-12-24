@@ -1,4 +1,5 @@
 import {createServerFn} from '@tanstack/react-start';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import {z} from 'zod';
 import {requireSupabaseAuth} from '@/integrations/supabase/auth-middleware';
 import { getZonedDayRange } from '@/lib/timezone';
@@ -15,3 +16,38 @@ export const saveSettings=createServerFn({method:'POST'}).middleware([requireSup
 export const saveReminder=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({time:z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/),days:z.array(z.number().int().min(0).max(6)).min(1).max(7),message:z.string().trim().min(1).max(200)}).parse(d)).handler(async({context,data})=>{const {error}=await context.supabase.from('prayer_reminders').insert({...data,user_id:context.userId});if(error)throw error;return {ok:true};});
 export const deleteReminder=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.string().uuid()).handler(async({context,data})=>{const {error}=await context.supabase.from('prayer_reminders').delete().eq('id',data).eq('user_id',context.userId);if(error)throw error;return {ok:true};});
 export const deleteAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.literal('EXCLUIR')).handler(async({context})=>{const {error}=await context.supabase.rpc('delete_refugio_account');if(error)throw error;return {ok:true};});
+
+const pushTimeZone = z.string().min(1).max(80).refine((value) => {
+  try { new Intl.DateTimeFormat('en-US', { timeZone: value }); return true; }
+  catch { return false; }
+}, 'Fuso horário inválido.');
+
+export const pushPublicKey = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
+  const {data:consent}=await context.supabase.from('consents').select('user_id').eq('user_id',context.userId).maybeSingle();
+  if(!consent)throw new Error('Aceite os cuidados de privacidade antes de ativar alertas.');
+  return process.env['VAPID_PUBLIC_KEY'] ?? null;
+});
+
+export const savePushSubscription = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({
+  endpoint:z.string().url().max(2048),
+  keys:z.object({p256dh:z.string().min(1).max(256),auth:z.string().min(1).max(256)}),
+  timeZone:pushTimeZone,
+}).parse(d)).handler(async({context,data})=>{
+  const {data:consent}=await context.supabase.from('consents').select('user_id').eq('user_id',context.userId).maybeSingle();
+  if(!consent)throw new Error('Aceite os cuidados de privacidade antes de ativar alertas.');
+  if(new URL(data.endpoint).protocol!=='https:')throw new Error('Endpoint de notificação inválido.');
+  const db=context.supabase as unknown as SupabaseClient;
+  const {error}=await db.from('push_subscriptions').upsert({
+    user_id:context.userId,endpoint:data.endpoint,p256dh:data.keys.p256dh,auth:data.keys.auth,
+    time_zone:data.timeZone,updated_at:new Date().toISOString(),
+  },{onConflict:'endpoint'});
+  if(error)throw new Error('Não foi possível registrar este dispositivo para notificações.');
+  return {ok:true};
+});
+
+export const removePushSubscription = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({endpoint:z.string().url().max(2048)}).parse(d)).handler(async({context,data})=>{
+  const db=context.supabase as unknown as SupabaseClient;
+  const {error}=await db.from('push_subscriptions').delete().eq('user_id',context.userId).eq('endpoint',data.endpoint);
+  if(error)throw new Error('Não foi possível desativar as notificações neste dispositivo.');
+  return {ok:true};
+});

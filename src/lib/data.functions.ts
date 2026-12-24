@@ -51,3 +51,9 @@ export const removePushSubscription = createServerFn({method:'POST'}).middleware
   if(error)throw new Error('Não foi possível desativar as notificações neste dispositivo.');
   return {ok:true};
 });
+
+export const updateReminder = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(d=>z.object({id:z.string().uuid(),enabled:z.boolean()}).parse(d)).handler(async({context,data})=>{
+  const {error}=await context.supabase.from('prayer_reminders').update({enabled:data.enabled}).eq('id',data.id).eq('user_id',context.userId);
+  if(error)throw new Error('Não foi possível atualizar este lembrete.');
+  return {ok:true};
+});

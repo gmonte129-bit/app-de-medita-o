@@ -63,12 +63,13 @@ serve(async (request) => {
       // Keep a five-minute retry window for transient push-provider errors.
       if (elapsed < 0 || elapsed > 4) continue;
 
-      let { data: delivery, error: deliveryError } = await db.from('push_deliveries')
+      const { data: initialDelivery, error: deliveryError } = await db.from('push_deliveries')
         .select('id,attempts,last_attempt_at,sent_at')
         .eq('reminder_id', reminder.id)
         .eq('subscription_id', subscription.id)
         .eq('local_date', clock.date)
         .maybeSingle();
+      let delivery = initialDelivery;
       if (deliveryError) { failed += 1; continue; }
       if (delivery?.sent_at || (delivery?.attempts ?? 0) >= 5) { skipped += 1; continue; }
       if (delivery?.last_attempt_at && now.getTime() - new Date(delivery.last_attempt_at).getTime() < 45_000) {

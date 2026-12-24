@@ -20,28 +20,28 @@ const BOOK_FILES = [
 
 function stripSourceMarkup(value) {
   return value
-    .replace(/\\fn[\\s\\S]*?\\\\\\*fn/g, ' ')
-    .replace(/\\psalm-title[\\s\\S]*?\\\\\\*psalm-title/g, ' ')
-    .replace(/\\\\?\\*[A-Za-z][A-Za-z0-9-]*/g, ' ')
-    .replace(/\\\\[A-Za-z][A-Za-z0-9-]*/g, ' ')
-    .replace(/\\{[^}]*\\}/g, ' ')
-    .replace(/\\s+/g, ' ')
+    .replace(/\\fn[\s\S]*?\\\*fn/g, ' ')
+    .replace(/\\psalm-title[\s\S]*?\\\*psalm-title/g, ' ')
+    .replace(/\\\*[A-Za-z][A-Za-z0-9-]*/g, ' ')
+    .replace(/\\[A-Za-z][A-Za-z0-9-]*/g, ' ')
+    .replace(/\{[^}]*\}/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
 function parseBook(source, file) {
-  const nameMatch = /\\\\name-short\\s*([\\s\\S]*?)\\\\\\*name-short/.exec(source);
-  if (!nameMatch?.[1]) throw new Error(`Nome do livro ausente em ${file}`);
-  const book = nameMatch[1].trim().replace(/\\s+/g, ' ');
+  const nameMatch = /\\name-short\s*([\s\S]*?)\\\*name-short/.exec(source);
+  if (!nameMatch?.[1]) throw new Error(\`Nome do livro ausente em \${file}\`);
+  const book = nameMatch[1].trim().replace(/\s+/g, ' ');
   const verses = [];
-  const pattern = /\\\\v\\s+[A-Za-z0-9]+\\.(\\d+)\\.(\\d+)\\s*([\\s\\S]*?)(?=\\\\v\\s+[A-Za-z0-9]+\\.\\d+\\.\\d+|$)/g;
+  const pattern = /\\v\s+[A-Za-z0-9]+\.(\d+)\.(\d+)\s*([\s\S]*?)(?=\\v\s+[A-Za-z0-9]+\.\d+\.\d+|$)/g;
   for (const match of source.matchAll(pattern)) {
     const chapter = Number(match[1]);
     const verse = Number(match[2]);
     const text = stripSourceMarkup(match[3]);
     if (chapter > 0 && verse > 0 && text) verses.push({ book, chapter, verse, text });
   }
-  if (!verses.length) throw new Error(`Nenhum versículo reconhecido em ${file}`);
+  if (!verses.length) throw new Error(\`Nenhum versículo reconhecido em \${file}\`);
   return verses;
 }
 

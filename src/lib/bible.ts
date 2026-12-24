@@ -10,4 +10,4 @@ export const bibleBooks = [
 ] as const;
 
 export const bibleSourceCredit =
-  'Bíblia Livre (BLIVRE) · Diego Santos, Mario Sérgio e Marco Teles · CC BY 3.0 Brasil.';
+  'Bíblia Livre (BLIVRE, edição TR) · Diego Santos, Mario Sérgio e Marco Teles · CC BY 3.0 Brasil.';

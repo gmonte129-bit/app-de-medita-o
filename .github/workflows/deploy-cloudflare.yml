@@ -29,6 +29,11 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Validate official Bible source
         run: bun run import:bible
+      - name: Require complete official Bible in Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: bun run import:bible --check-db --require-complete
       - name: Build production Worker
         run: bun run build
       - name: Publish Worker

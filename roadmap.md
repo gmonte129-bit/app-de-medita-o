@@ -7,3 +7,5 @@
 - [x] Instalação e horários de oração salvos.
 - [ ] Envio push agendado: aguarda conexão Firebase Cloud Messaging, recusada nesta conversa.
 - [ ] Testes e verificação final.
+
+- [ ] Transformar paisagem em vídeo suave, conforme escolha do usuário.

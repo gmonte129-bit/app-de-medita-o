@@ -1,0 +1,8 @@
+export async function renderVerseImage(background:string,text:string,reference:string,portrait:boolean){
+ const img=new Image();img.crossOrigin='anonymous';img.src=background;await img.decode();await document.fonts.ready;
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=portrait?1920:1080;const c=canvas.getContext('2d');if(!c)throw new Error('Seu navegador não suporta imagens.');
+ const scale=Math.max(canvas.width/img.width,canvas.height/img.height);c.drawImage(img,(canvas.width-img.width*scale)/2,(canvas.height-img.height*scale)/2,img.width*scale,img.height*scale);c.fillStyle='rgba(18,35,26,.38)';c.fillRect(0,0,canvas.width,canvas.height);
+ c.fillStyle='#fffdf6';c.textAlign='center';c.font='48px Lora,serif';const lines:string[]=[];let line='';for(const word of `“${text}”`.split(' ')){const next=line?`${line} ${word}`:word;if(c.measureText(next).width>850&&line){lines.push(line);line=word}else line=next;}if(line)lines.push(line);const top=canvas.height/2-lines.length*38;lines.forEach((l,i)=>c.fillText(l,540,top+i*76));c.font='24px DM Sans,sans-serif';c.fillText(reference.toUpperCase(),540,top+lines.length*76+40);c.font='22px DM Sans,sans-serif';c.fillText('refúgio.  ·  BLIVRE',540,canvas.height-65);
+ return new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível preparar a imagem.')),'image/png'));
+}
+export function downloadImage(blob:Blob){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='refugio-versiculo.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}

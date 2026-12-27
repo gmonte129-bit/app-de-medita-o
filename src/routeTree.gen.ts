@@ -10,33 +10,91 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AjustesRouteImport } from './routes/ajustes'
+import { Route as CapituloRouteImport } from './routes/capitulo'
+import { Route as DiarioRouteImport } from './routes/diario'
+import { Route as ImagensRouteImport } from './routes/imagens'
+import { Route as MeditacaoIdRouteImport } from './routes/meditacao.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AjustesRoute = AjustesRouteImport.update({
+  id: '/ajustes',
+  path: '/ajustes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CapituloRoute = CapituloRouteImport.update({
+  id: '/capitulo',
+  path: '/capitulo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiarioRoute = DiarioRouteImport.update({
+  id: '/diario',
+  path: '/diario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImagensRoute = ImagensRouteImport.update({
+  id: '/imagens',
+  path: '/imagens',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeditacaoIdRoute = MeditacaoIdRouteImport.update({
+  id: '/meditacao/$id',
+  path: '/meditacao/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ajustes': typeof AjustesRoute
+  '/capitulo': typeof CapituloRoute
+  '/diario': typeof DiarioRoute
+  '/imagens': typeof ImagensRoute
+  '/meditacao/$id': typeof MeditacaoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ajustes': typeof AjustesRoute
+  '/capitulo': typeof CapituloRoute
+  '/diario': typeof DiarioRoute
+  '/imagens': typeof ImagensRoute
+  '/meditacao/$id': typeof MeditacaoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ajustes': typeof AjustesRoute
+  '/capitulo': typeof CapituloRoute
+  '/diario': typeof DiarioRoute
+  '/imagens': typeof ImagensRoute
+  '/meditacao/$id': typeof MeditacaoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/ajustes' | '/capitulo' | '/diario' | '/imagens' | '/meditacao/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/ajustes' | '/capitulo' | '/diario' | '/imagens' | '/meditacao/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/ajustes'
+    | '/capitulo'
+    | '/diario'
+    | '/imagens'
+    | '/meditacao/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AjustesRoute: typeof AjustesRoute
+  CapituloRoute: typeof CapituloRoute
+  DiarioRoute: typeof DiarioRoute
+  ImagensRoute: typeof ImagensRoute
+  MeditacaoIdRoute: typeof MeditacaoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +106,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ajustes': {
+      id: '/ajustes'
+      path: '/ajustes'
+      fullPath: '/ajustes'
+      preLoaderRoute: typeof AjustesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capitulo': {
+      id: '/capitulo'
+      path: '/capitulo'
+      fullPath: '/capitulo'
+      preLoaderRoute: typeof CapituloRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diario': {
+      id: '/diario'
+      path: '/diario'
+      fullPath: '/diario'
+      preLoaderRoute: typeof DiarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/imagens': {
+      id: '/imagens'
+      path: '/imagens'
+      fullPath: '/imagens'
+      preLoaderRoute: typeof ImagensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meditacao/$id': {
+      id: '/meditacao/$id'
+      path: '/meditacao/$id'
+      fullPath: '/meditacao/$id'
+      preLoaderRoute: typeof MeditacaoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AjustesRoute: AjustesRoute,
+  CapituloRoute: CapituloRoute,
+  DiarioRoute: DiarioRoute,
+  ImagensRoute: ImagensRoute,
+  MeditacaoIdRoute: MeditacaoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

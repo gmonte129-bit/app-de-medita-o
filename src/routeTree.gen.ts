@@ -14,6 +14,7 @@ import { Route as AjustesRouteImport } from './routes/ajustes'
 import { Route as CapituloRouteImport } from './routes/capitulo'
 import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as ImagensRouteImport } from './routes/imagens'
+import { Route as IndexRouteRouteImport } from './routes/index_/route'
 import { Route as MeditacaoIdRouteImport } from './routes/meditacao.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const ImagensRoute = ImagensRouteImport.update({
   path: '/imagens',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IndexRouteRoute = IndexRouteRouteImport.update({
+  id: '/index_',
+  path: '/index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeditacaoIdRoute = MeditacaoIdRouteImport.update({
   id: '/meditacao/$id',
   path: '/meditacao/$id',
@@ -49,6 +55,7 @@ const MeditacaoIdRoute = MeditacaoIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/index': typeof IndexRouteRoute
   '/ajustes': typeof AjustesRoute
   '/capitulo': typeof CapituloRoute
   '/diario': typeof DiarioRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/index': typeof IndexRouteRoute
   '/ajustes': typeof AjustesRoute
   '/capitulo': typeof CapituloRoute
   '/diario': typeof DiarioRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/index_': typeof IndexRouteRoute
   '/ajustes': typeof AjustesRoute
   '/capitulo': typeof CapituloRoute
   '/diario': typeof DiarioRoute
@@ -75,12 +84,26 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/ajustes' | '/capitulo' | '/diario' | '/imagens' | '/meditacao/$id'
+    | '/'
+    | '/index'
+    | '/ajustes'
+    | '/capitulo'
+    | '/diario'
+    | '/imagens'
+    | '/meditacao/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ajustes' | '/capitulo' | '/diario' | '/imagens' | '/meditacao/$id'
+  to:
+    | '/'
+    | '/index'
+    | '/ajustes'
+    | '/capitulo'
+    | '/diario'
+    | '/imagens'
+    | '/meditacao/$id'
   id:
     | '__root__'
     | '/'
+    | '/index_'
     | '/ajustes'
     | '/capitulo'
     | '/diario'
@@ -90,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  IndexRouteRoute: typeof IndexRouteRoute
   AjustesRoute: typeof AjustesRoute
   CapituloRoute: typeof CapituloRoute
   DiarioRoute: typeof DiarioRoute
@@ -134,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ImagensRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/index_': {
+      id: '/index_'
+      path: '/index'
+      fullPath: '/index'
+      preLoaderRoute: typeof IndexRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/meditacao/$id': {
       id: '/meditacao/$id'
       path: '/meditacao/$id'
@@ -146,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  IndexRouteRoute: IndexRouteRoute,
   AjustesRoute: AjustesRoute,
   CapituloRoute: CapituloRoute,
   DiarioRoute: DiarioRoute,

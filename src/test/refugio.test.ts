@@ -1,7 +1,8 @@
 import {describe,it,expect} from 'vitest';
-import {needsSupport,reflectionSchema,meditationInput} from '@/lib/refugio';
+import {needsSupport,reflectionSchema,meditationInput,freshPassages} from '@/lib/refugio';
 describe('Regras de cuidado do Refúgio',()=>{
  it.each(['quero morrer','não quero mais viver','vou me cortar','quero tirar minha vida','estou pensando em suicídio'])('prioriza apoio para %s',s=>expect(needsSupport(s)).toBe(true));
+ it('exclui passagens recentes sem alterar o texto bíblico',()=>{const passage={id:2,text:'Texto importado'};expect(freshPassages([{id:1,text:'Recente'},passage],[1])).toEqual([passage]);expect(freshPassages([{id:1}],[1])).toEqual([])});
  it('não trata ansiedade comum como risco imediato',()=>expect(needsSupport('Estou ansioso com o trabalho')).toBe(false));
  it('limita reflexão a 150 palavras',()=>{const c={verse_id:1,welcome:'Olá',context:'Contexto',practice:'Respire',prayer:'Deus, em nome de Jesus.',reflection:Array(150).fill('palavra').join(' ')};expect(reflectionSchema.safeParse(c).success).toBe(true);expect(reflectionSchema.safeParse({...c,reflection:c.reflection+' extra'}).success).toBe(false)});
  it('aceita somente os sentimentos propostos e relatos até mil caracteres',()=>{expect(meditationInput.safeParse({mood:'Grato',feeling:'Obrigado'}).success).toBe(true);expect(meditationInput.safeParse({mood:'Outro',feeling:''}).success).toBe(false);expect(meditationInput.safeParse({mood:'Grato',feeling:'x'.repeat(1001)}).success).toBe(false)});

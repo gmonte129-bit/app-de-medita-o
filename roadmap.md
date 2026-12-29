@@ -6,6 +6,9 @@
 - [x] Imagens, formatos e download/compartilhamento.
 - [x] Instalação e horários de oração salvos.
 - [ ] Envio push agendado: aguarda conexão Firebase Cloud Messaging, recusada nesta conversa.
-- [ ] Testes e verificação final.
+- [x] Testes de regras, meditação/favoritos/anotação com conta temporária, download, vídeo no celular e exclusão da conta temporária.
 
-- [ ] Transformar paisagem em vídeo suave, conforme escolha do usuário.
+- [x] Paisagem em vídeo suave, com pausa e respeito ao movimento reduzido.
+
+## Verificação ainda não exercitada
+- Atualização imediata da galeria após nova geração; criação e armazenamento da imagem foram confirmados.

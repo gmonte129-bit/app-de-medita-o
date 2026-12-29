@@ -12,3 +12,8 @@
 
 ## Verificação ainda não exercitada
 - Atualização imediata da galeria após nova geração; criação e armazenamento da imagem foram confirmados.
+
+## Versículos temáticos
+- [ ] Seleção aleatória de esperança, refúgio, fé e alegria, sem repetir o último versículo.
+- [ ] Nova Palavra no vídeo a cada entrada e nas imagens a cada geração.
+- [ ] Testes das regras e conferência nas telas.

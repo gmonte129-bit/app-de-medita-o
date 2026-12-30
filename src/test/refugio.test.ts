@@ -6,6 +6,7 @@ describe('Palavras temáticas automáticas',()=>{
  it('escolhe aleatoriamente entre as referências temáticas',()=>{expect(chooseThematicVerse([],()=>0)).toEqual(thematicVerses[0]);expect(chooseThematicVerse([],()=>0.999)).toEqual(thematicVerses[15]);});
  it('não repete os versículos recentes em uma nova entrada ou geração',()=>{const first=chooseThematicVerse([],()=>0);const next=chooseThematicVerse([first.id],()=>0);expect(next.id).not.toBe(first.id);expect(chooseThematicVerse([first.id,next.id],()=>0).id).not.toBe(next.id);});
  it('mantém uma Palavra diferente mesmo ao esgotar o histórico',()=>{const ids=thematicVerses.map(v=>v.id);expect(chooseThematicVerse(ids,()=>0).id).not.toBe(ids[0]);});
+ it('continua variando depois de muitas entradas',()=>{let recent:number[]=[];let previous:number|undefined;for(let entry=0;entry<50;entry++){const next=chooseThematicVerse(recent,()=>0);expect(next.id).not.toBe(previous);expect(thematicVerses.some(v=>v.id===next.id)).toBe(true);previous=next.id;recent=[next.id,...recent].slice(0,5);}});
 });
 describe('Regras de cuidado do Refúgio',()=>{
  it.each(['quero morrer','não quero mais viver','vou me cortar','quero tirar minha vida','estou pensando em suicídio'])('prioriza apoio para %s',s=>expect(needsSupport(s)).toBe(true));

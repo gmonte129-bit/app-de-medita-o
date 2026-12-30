@@ -10,10 +10,10 @@
 
 - [x] Paisagem em vídeo suave, com pausa e respeito ao movimento reduzido.
 
-## Verificação ainda não exercitada
-- Atualização imediata da galeria após nova geração; criação e armazenamento da imagem foram confirmados.
+## Verificação da galeria
+- [x] Geração completa com novo versículo, atualização imediata da galeria e download pronto, conferidos no navegador.
 
 ## Versículos temáticos
-- [ ] Seleção aleatória de esperança, refúgio, fé e alegria, sem repetir o último versículo.
-- [ ] Nova Palavra no vídeo a cada entrada e nas imagens a cada geração.
-- [ ] Testes das regras e conferência nas telas.
+- [x] Seleção aleatória de esperança, refúgio, fé e alegria, sem repetir o último versículo.
+- [x] Nova Palavra no vídeo a cada entrada e nas imagens a cada geração.
+- [x] Testes das regras e conferência nas telas.

@@ -24,3 +24,8 @@
 - [x] Quatro destinos e download conferidos no navegador; apresentação no celular e compartilhamento nativo em testes.
 - [x] Duas meditações reais com o mesmo relato e sentimento tiveram reflexões e práticas diferentes; registros de teste removidos.
 - [x] 24 testes passaram; publicação efetiva nas redes não foi realizada.
+
+## Respiração e relato por voz
+- [ ] Tela de respiração guiada com botão Respire na tela Hoje.
+- [ ] Ditado com autorização, revisão e alternativa de escrita no relato e nas anotações.
+- [ ] Testes e conferência no navegador, incluindo celular.

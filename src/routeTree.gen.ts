@@ -15,6 +15,7 @@ import { Route as CapituloRouteImport } from './routes/capitulo'
 import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as ImagensRouteImport } from './routes/imagens'
 import { Route as IndexRouteRouteImport } from './routes/index_/route'
+import { Route as RespireRouteImport } from './routes/respire'
 import { Route as MeditacaoIdRouteImport } from './routes/meditacao.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const IndexRouteRoute = IndexRouteRouteImport.update({
   path: '/index',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RespireRoute = RespireRouteImport.update({
+  id: '/respire',
+  path: '/respire',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeditacaoIdRoute = MeditacaoIdRouteImport.update({
   id: '/meditacao/$id',
   path: '/meditacao/$id',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/capitulo': typeof CapituloRoute
   '/diario': typeof DiarioRoute
   '/imagens': typeof ImagensRoute
+  '/respire': typeof RespireRoute
   '/meditacao/$id': typeof MeditacaoIdRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/capitulo': typeof CapituloRoute
   '/diario': typeof DiarioRoute
   '/imagens': typeof ImagensRoute
+  '/respire': typeof RespireRoute
   '/meditacao/$id': typeof MeditacaoIdRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/capitulo': typeof CapituloRoute
   '/diario': typeof DiarioRoute
   '/imagens': typeof ImagensRoute
+  '/respire': typeof RespireRoute
   '/meditacao/$id': typeof MeditacaoIdRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/capitulo'
     | '/diario'
     | '/imagens'
+    | '/respire'
     | '/meditacao/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/capitulo'
     | '/diario'
     | '/imagens'
+    | '/respire'
     | '/meditacao/$id'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/capitulo'
     | '/diario'
     | '/imagens'
+    | '/respire'
     | '/meditacao/$id'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   CapituloRoute: typeof CapituloRoute
   DiarioRoute: typeof DiarioRoute
   ImagensRoute: typeof ImagensRoute
+  RespireRoute: typeof RespireRoute
   MeditacaoIdRoute: typeof MeditacaoIdRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/respire': {
+      id: '/respire'
+      path: '/respire'
+      fullPath: '/respire'
+      preLoaderRoute: typeof RespireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/meditacao/$id': {
       id: '/meditacao/$id'
       path: '/meditacao/$id'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   CapituloRoute: CapituloRoute,
   DiarioRoute: DiarioRoute,
   ImagensRoute: ImagensRoute,
+  RespireRoute: RespireRoute,
   MeditacaoIdRoute: MeditacaoIdRoute,
 }
 export const routeTree = rootRouteImport

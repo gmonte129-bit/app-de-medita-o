@@ -17,3 +17,10 @@
 - [x] Seleção aleatória de esperança, refúgio, fé e alegria, sem repetir o último versículo.
 - [x] Nova Palavra no vídeo a cada entrada e nas imagens a cada geração.
 - [x] Testes das regras e conferência nas telas.
+
+## Compartilhamento e personalização
+- [x] Botões para Instagram, Facebook, Twitter e WhatsApp nas imagens e meditações.
+- [x] Meditações com nome, relato atual, histórico recente e diferentes abordagens.
+- [x] Quatro destinos e download conferidos no navegador; apresentação no celular e compartilhamento nativo em testes.
+- [x] Duas meditações reais com o mesmo relato e sentimento tiveram reflexões e práticas diferentes; registros de teste removidos.
+- [x] 24 testes passaram; publicação efetiva nas redes não foi realizada.

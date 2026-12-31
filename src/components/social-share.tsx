@@ -108,7 +108,7 @@ export function SocialShare({
         })}
       </div>
       <p className="share-note">
-        No celular, a imagem pode ser enviada pela janela de compartilhamento. No computador, o Refúgio
+        No celular, escolha a rede desejada na janela de compartilhamento. No computador, o Refúgio
         prepara a imagem e a legenda quando a rede não aceita o envio direto.
       </p>
     </div>

@@ -26,6 +26,6 @@
 - [x] 24 testes passaram; publicação efetiva nas redes não foi realizada.
 
 ## Respiração e relato por voz
-- [ ] Tela de respiração guiada com botão Respire na tela Hoje.
-- [ ] Ditado com autorização, revisão e alternativa de escrita no relato e nas anotações.
-- [ ] Testes e conferência no navegador, incluindo celular.
+- [x] Tela de respiração guiada com botão Respire na tela Hoje.
+- [x] Ditado com autorização, revisão e alternativa de escrita no relato e nas anotações.
+- [x] 32 testes passaram; respiração e ditado simulado conferidos no navegador, incluindo celular. Captura real de voz depende de teste no dispositivo do usuário.
